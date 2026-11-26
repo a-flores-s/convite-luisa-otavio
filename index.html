@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aniversário Luísa e Otávio</title>
+  <meta name="theme-color" content="#6F8BD0">
+  <meta name="description" content="Venha comemorar conosco! 10/01/2027, domingo, às 12h no Girolelê.">
+
+  <!-- Pré-visualização ao compartilhar (WhatsApp, etc.) -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:title" content="🎈 Você está convidado! Aniversário da Luísa e do Otávio 🎉">
+  <meta property="og:description" content="Venha comemorar conosco! 10/01/2027 (domingo), 12h – Girolelê">
+  <meta property="og:image" content="og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Gaegu:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- 1. Convite -->
+  <section class="convite">
+    <img id="conviteImg" src="convite.jpg" alt="Convite de aniversário Luísa e Otávio">
+    <small class="dica">Toque na imagem para ampliar</small>
+  </section>
+
+  <!-- 2. Hero + contagem regressiva -->
+  <section class="hero">
+    <p class="intro">🎈 Você está convidado para o aniversário de 🎈</p>
+    <h1><span class="rosa">Luísa</span> <span class="azul">&amp; Otávio</span></h1>
+    <p class="chamada">Venha comemorar conosco!</p>
+
+    <p class="label">A festa começa em</p>
+    <div class="contagem" id="contagem" aria-live="polite">
+      <div><b id="cd-dias">--</b><span>dias</span></div>
+      <div><b id="cd-horas">--</b><span>horas</span></div>
+      <div><b id="cd-min">--</b><span>min</span></div>
+      <div><b id="cd-seg">--</b><span>seg</span></div>
+    </div>
+    <a class="btn" href="#detalhes">Ver os detalhes ⬇️</a>
+  </section>
+
+  <!-- 3. Detalhes -->
+  <section class="card" id="detalhes">
+    <h2>📅 Detalhes da Festa 🎉</h2>
+    <ul class="detalhes">
+      <li><span>Dia da festa</span><strong>10/01/2027 · Domingo</strong></li>
+      <li><span>Horário</span><strong class="vermelho">12h</strong></li>
+      <li><span>Local</span><strong>Girolelê</strong></li>
+    </ul>
+    <a class="btn btn-azul" href="#mapa">🗺️ Ver no mapa</a>
+  </section>
+
+  <!-- 4. Mapa -->
+  <section class="card" id="mapa">
+    <h2>📍 Como chegar?</h2>
+    <p class="local-nome">Girolelê</p>
+    <!-- Se quiser mostrar o endereço completo, descomente a linha abaixo e edite: -->
+    <!-- <p class="endereco">Rua Exemplo, nº 123 – Bairro, Cidade – UF</p> -->
+    <div class="mapa-wrap">
+      <iframe id="mapaFrame" title="Mapa do local" loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade"
+        src="https://www.google.com/maps?q=Girolel%C3%AA&output=embed"></iframe>
+    </div>
+    <div class="botoes">
+      <a class="btn btn-azul" target="_blank" rel="noopener" href="https://waze.com/ul?q=Girolel%C3%AA&navigate=yes">🚗 Waze</a>
+      <a class="btn btn-azul" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Girolel%C3%AA">🗺️ Google Maps</a>
+    </div>
+  </section>
+
+  <!-- 5. Confirmação de presença -->
+  <section class="card" id="rsvp">
+    <h2>🎉 Vamos celebrar juntos! 🎉</h2>
+    <p>Confirme sua presença e faça parte dessa festa.</p>
+    <p class="emojis">🎈 🎂 🎁 🎈</p>
+
+    <form id="rsvpForm" novalidate>
+      <fieldset>
+        <legend>Você consegue vir à festa? 🎉</legend>
+        <label class="radio"><input type="radio" name="presenca" value="sim" required> 🎊 Sim, estarei lá!</label>
+        <label class="radio"><input type="radio" name="presenca" value="nao"> 😢 Não consigo ir</label>
+      </fieldset>
+
+      <label class="campo">Seu nome
+        <input type="text" id="nome" name="nome" autocomplete="name" required>
+      </label>
+
+      <div id="qtds">
+        <label class="campo">Adultos que vão
+          <select id="adultos" name="adultos">
+            <option value="1">1 adulto</option>
+            <option value="2">2 adultos</option>
+            <option value="3">3 adultos</option>
+            <option value="4 ou mais">4 ou mais adultos</option>
+          </select>
+        </label>
+        <label class="campo">Crianças que vão
+          <select id="criancas" name="criancas">
+            <option value="0">Nenhuma criança</option>
+            <option value="1">1 criança</option>
+            <option value="2">2 crianças</option>
+            <option value="3">3 crianças</option>
+            <option value="4 ou mais">4 ou mais crianças</option>
+          </select>
+        </label>
+      </div>
+
+      <p class="erro" id="erro" hidden></p>
+      <button class="btn" type="submit">Enviar</button>
+    </form>
+
+    <div class="resposta" id="respSim" hidden>
+      <div class="emoji-grande">🎉</div>
+      <h3>Uhuul! A festa te espera!</h3>
+      <p><b>Confirmação registrada!</b></p>
+      <p>Até dia 10/01 no Girolelê! 🎈🎂</p>
+      <p class="aviso" id="avisoZap">Se o WhatsApp não abriu, <a id="linkZap" target="_blank" rel="noopener" href="#">toque aqui para enviar a confirmação</a>.</p>
+    </div>
+    <div class="resposta" id="respNao" hidden>
+      <div class="emoji-grande">😢</div>
+      <h3>Que pena, vai nos fazer falta!</h3>
+      <p><b>Obrigado por avisar.</b></p>
+      <p>A festa vai sentir sua ausência. 🎈</p>
+      <p class="aviso"><a id="linkZapNao" target="_blank" rel="noopener" href="#">Toque aqui para avisar pelo WhatsApp</a>.</p>
+    </div>
+  </section>
+
+  <footer>Aniversário Luísa &amp; Otávio · 10/01/2027</footer>
+
+  <!-- Lightbox -->
+  <div class="lightbox" id="lightbox" hidden>
+    <button type="button" id="fechar">✕ fechar</button>
+    <img src="convite.jpg" alt="Convite ampliado">
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
