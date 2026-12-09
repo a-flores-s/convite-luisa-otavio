@@ -12,43 +12,27 @@
   <meta property="og:locale" content="pt_BR">
   <meta property="og:title" content="🎈 Você está convidado! Aniversário da Luísa e do Otávio 🎉">
   <meta property="og:description" content="Venha comemorar conosco! 10/01/2027 (domingo), 12h – Girolelê">
-  <meta property="og:image" content="og.jpg">
+  <meta property="og:image" content="https://a-flores-s.github.io/convite-luisa-otavio/og.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Gaegu:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
-  <!-- 1. Convite -->
-  <section class="convite">
-    <img id="conviteImg" src="convite.jpg" alt="Convite de aniversário Luísa e Otávio">
-    <small class="dica">Toque na imagem para ampliar</small>
-  </section>
-
-  <!-- 2. Hero + contagem regressiva -->
-  <section class="hero">
-    <p class="intro">🎈 Você está convidado para o aniversário de 🎈</p>
-    <h1><span class="rosa">Luísa</span> <span class="azul">&amp; Otávio</span></h1>
-    <p class="chamada">Venha comemorar conosco!</p>
-
-    <p class="label">A festa começa em</p>
-    <div class="contagem" id="contagem" aria-live="polite">
-      <div><b id="cd-dias">--</b><span>dias</span></div>
-      <div><b id="cd-horas">--</b><span>horas</span></div>
-      <div><b id="cd-min">--</b><span>min</span></div>
-      <div><b id="cd-seg">--</b><span>seg</span></div>
-    </div>
-    <a class="btn" href="#detalhes">Ver os detalhes ⬇️</a>
-  </section>
-
+<div class="party" aria-hidden="true"></div>
+<header><a href="#inicio" class="brand"><i aria-hidden="true"></i> Luísa &amp; Otávio</a><nav aria-label="Convite"><a href="#detalhes">A festa</a><a href="#galeria">Fotos</a><a href="#rsvp">Presença</a></nav></header>
+<main>
+<section id="inicio" class="cover">
+  <div class="headline"><p class="intro">Domingo · 10 de janeiro de 2027</p>
+  <h1>Luísa <em>&amp;</em><br>Otávio</h1><p class="chamada">A turma está reunida. Só falta você para comemorar com a gente!</p>
+  <a class="btn" href="#rsvp">Confirmar presença</a>
+  <p class="label">Faltam para a festa</p><div class="contagem" id="contagem"><div><b id="cd-dias">–</b> dias</div><div><b id="cd-horas">–</b> h</div><div><b id="cd-min">–</b> min</div><div><b id="cd-seg">–</b> s</div></div></div>
+  <button class="poster" id="conviteImg" aria-label="Ampliar o convite ilustrado"><img src="convite.jpg" alt="Convite ilustrado de Luísa e Otávio com a turma do Mickey"><span>Ampliar convite ↗</span></button>
+</section>
   <!-- 3. Detalhes -->
   <section class="card" id="detalhes">
-    <h2>📅 Detalhes da Festa 🎉</h2>
+    <img class="friend" src="arte/minnie.jpg" alt=""><h2>Detalhes da festa</h2>
     <ul class="detalhes">
       <li><span>Dia da festa</span><strong>10/01/2027 · Domingo</strong></li>
       <li><span>Horário</span><strong class="vermelho">12h</strong></li>
@@ -59,7 +43,7 @@
 
   <!-- 4. Mapa -->
   <section class="card" id="mapa">
-    <h2>📍 Como chegar?</h2>
+    <img class="friend" src="arte/pateta.jpg" alt=""><h2>Como chegar?</h2>
     <p class="local-nome">Girolelê</p>
     <!-- Se quiser mostrar o endereço completo, descomente a linha abaixo e edite: -->
     <!-- <p class="endereco">Rua Exemplo, nº 123 – Bairro, Cidade – UF</p> -->
@@ -74,71 +58,20 @@
     </div>
   </section>
 
-  <!-- 5. Confirmação de presença -->
-  <section class="card" id="rsvp">
-    <h2>🎉 Vamos celebrar juntos! 🎉</h2>
-    <p>Confirme sua presença e faça parte dessa festa.</p>
-    <p class="emojis">🎈 🎂 🎁 🎈</p>
-
-    <form id="rsvpForm" novalidate>
-      <fieldset>
-        <legend>Você consegue vir à festa? 🎉</legend>
-        <label class="radio"><input type="radio" name="presenca" value="sim" required> 🎊 Sim, estarei lá!</label>
-        <label class="radio"><input type="radio" name="presenca" value="nao"> 😢 Não consigo ir</label>
-      </fieldset>
-
-      <label class="campo">Seu nome
-        <input type="text" id="nome" name="nome" autocomplete="name" required>
-      </label>
-
-      <div id="qtds">
-        <label class="campo">Adultos que vão
-          <select id="adultos" name="adultos">
-            <option value="1">1 adulto</option>
-            <option value="2">2 adultos</option>
-            <option value="3">3 adultos</option>
-            <option value="4 ou mais">4 ou mais adultos</option>
-          </select>
-        </label>
-        <label class="campo">Crianças que vão
-          <select id="criancas" name="criancas">
-            <option value="0">Nenhuma criança</option>
-            <option value="1">1 criança</option>
-            <option value="2">2 crianças</option>
-            <option value="3">3 crianças</option>
-            <option value="4 ou mais">4 ou mais crianças</option>
-          </select>
-        </label>
-      </div>
-
-      <p class="erro" id="erro" hidden></p>
-      <button class="btn" type="submit">Enviar</button>
-    </form>
-
-    <div class="resposta" id="respSim" hidden>
-      <div class="emoji-grande">🎉</div>
-      <h3>Uhuul! A festa te espera!</h3>
-      <p><b>Confirmação registrada!</b></p>
-      <p>Até dia 10/01 no Girolelê! 🎈🎂</p>
-      <p class="aviso" id="avisoZap">Se o WhatsApp não abriu, <a id="linkZap" target="_blank" rel="noopener" href="#">toque aqui para enviar a confirmação</a>.</p>
-    </div>
-    <div class="resposta" id="respNao" hidden>
-      <div class="emoji-grande">😢</div>
-      <h3>Que pena, vai nos fazer falta!</h3>
-      <p><b>Obrigado por avisar.</b></p>
-      <p>A festa vai sentir sua ausência. 🎈</p>
-      <p class="aviso"><a id="linkZapNao" target="_blank" rel="noopener" href="#">Toque aqui para avisar pelo WhatsApp</a>.</p>
-    </div>
-  </section>
-
-  <footer>Aniversário Luísa &amp; Otávio · 10/01/2027</footer>
-
-  <!-- Lightbox -->
-  <div class="lightbox" id="lightbox" hidden>
-    <button type="button" id="fechar">✕ fechar</button>
-    <img src="convite.jpg" alt="Convite ampliado">
-  </div>
-
-  <script src="script.js"></script>
-</body>
-</html>
+<section class="card" id="galeria"><img class="friend" src="arte/patos.jpg" alt=""><h2>Mural de fotos</h2><p>Tem uma foto com a Luísa ou o Otávio? Mande sua lembrança para o nosso mural.</p>
+<div id="mural"></div><button type="button" class="plain" id="mais" hidden>Ver mais fotos</button><p id="muralStatus" role="status"></p>
+<form id="fotoForm"><label>Escolha uma foto <small>(JPEG, PNG ou WebP, até 15 MB)</small><input id="foto" type="file" accept="image/jpeg,image/png,image/webp" required></label>
+<label class="consent"><input type="checkbox" required> Tenho autorização das pessoas retratadas ou de seus responsáveis para publicar esta foto imediatamente no mural do convite.</label>
+<button class="btn" type="submit">Enviar foto</button><p role="status" id="fotoStatus"></p></form>
+<div id="recibo" hidden><label>Código privado desta foto<input id="codigoFoto" readonly></label><button class="plain" id="copiar">Copiar código</button></div>
+<details><summary>Apagar uma foto com meu código</summary><form id="excluirForm"><label>Código privado da foto<input id="codigoExcluir" required autocomplete="off"></label><button class="plain">Apagar foto</button></form></details><p id="excluirStatus" role="status"></p></section>
+<section class="card" id="rsvp"><img class="friend" src="arte/mickey.jpg" alt=""><h2>Você vem à festa?</h2>
+<form id="rsvpForm"><fieldset><legend>Escolha sua resposta</legend><label class="choice"><input type="radio" name="presenca" value="sim" required> Sim, estarei lá!</label>
+<label class="choice"><input type="radio" name="presenca" value="nao"> Não consigo ir</label></fieldset>
+<div id="campos" hidden><label>Seu nome completo<input id="nome" autocomplete="name" maxlength="100" required></label>
+<div id="grupo"><p>Inclua todas as pessoas que vão, inclusive você, se for à festa.</p>
+<div class="counts"><label>Adultos<input id="adultos" type="number" min="0" max="50" value="1" required></label><label>Crianças<input id="criancas" type="number" min="0" max="50" value="0" required></label></div>
+<div id="nomes"></div></div><button class="btn" type="submit">Enviar resposta</button></div></form><p id="resposta" role="status"></p></section>
+</main><footer>Luísa &amp; Otávio · 10 de janeiro de 2027</footer>
+<dialog id="lightbox"><button type="button" id="fechar">Fechar ×</button><img src="convite.jpg" alt="Convite ampliado de Luísa e Otávio"></dialog>
+<script src="config.js"></script><script src="script.js"></script></body></html>
