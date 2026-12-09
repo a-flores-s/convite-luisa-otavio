@@ -121,11 +121,21 @@ function jpeg(image, side, quality) {
 }
 // A coluna de miniaturas do Apps Script aceita até 49.000 caracteres.
 function thumbnail(image) {
-  for (let side = 640; side >= 100; side = Math.floor(side * .8)) {
-    const data = jpeg(image,side,.85);
-    if (data.length <= 49000) return data;
+  let side = Math.min(640, Math.max(image.naturalWidth, image.naturalHeight));
+  while (side > 0) {
+    const data = jpeg(image, side, 1);
+    if (data.length <= 49000) {
+      const scale = side / Math.max(image.naturalWidth, image.naturalHeight);
+      return {
+        data,
+        width: Math.max(1, Math.round(image.naturalWidth * scale)),
+        height: Math.max(1, Math.round(image.naturalHeight * scale))
+      };
+    }
+    // Estime a nova área e assegure que cada tentativa diminua a imagem.
+    side = Math.min(side - 1, Math.max(1, Math.floor(side * Math.sqrt(49000 / data.length) * .98)));
   }
-  return jpeg(image,80,.8);
+  throw Error('Não foi possível preparar a miniatura desta foto.');
 }
 const keyPrefix = 'convite-luisa-otavio:foto:';
 let queue = [];
@@ -172,9 +182,10 @@ async function sendPhotos() {
       sessionPhotos.set(id,secret);
       try { sessionStorage.setItem(keyPrefix + id,secret); } catch {}
       row.textContent = file.name + ' · enviando…';
-      await request({acao:'foto',id,segredo:secret,autor:el('fotoNome').value.trim(),imagem:jpeg(img,1400,.78),miniatura:thumbnail(img)});
+      const thumb = thumbnail(img);
+      await request({acao:'foto',id,segredo:secret,autor:el('fotoNome').value.trim(),imagem:jpeg(img,1400,.78),miniatura:thumb.data});
       item.done = true;
-      row.textContent = file.name + ' · publicada ✓';
+      row.textContent = file.name + ' · publicada ✓ · Miniatura JPEG 100% · ' + thumb.width + ' × ' + thumb.height + ' px';
     } catch (err) { failed = true; row.textContent = file.name + ' · ' + message(err); }
     finally { URL.revokeObjectURL(url); }
   }
