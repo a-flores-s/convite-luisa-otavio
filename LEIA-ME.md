@@ -2,7 +2,23 @@
 
 O site roda no GitHub Pages. O formulário e o mural usam uma implantação do Google Apps Script da família. Reserve a planilha e a pasta de fotos para a família. Quem abrir o convite poderá ver as miniaturas publicadas e enviar fotos.
 
-## 1. Conectar o Google
+## Atualizar o convite que já está funcionando
+
+A versão nova usa a URL do app da Web que estava configurada no repositório durante a revisão. O ZIP de atualização contém apenas os arquivos alterados. Extraia o ZIP e envie seu conteúdo à raiz da branch **main** pelo GitHub. No terminal, dentro da sua cópia atualizada do repositório, depois de copiar os arquivos, execute:
+
+```sh
+git add index.html style.css script.js estudio google/Code.gs LEIA-ME.md
+git commit -m "Redesenha o convite e atualiza o álbum de fotos"
+git push origin main
+```
+
+Na planilha atual, abra **Extensões → Apps Script**, substitua o conteúdo do script pelo novo **google/Code.gs** e salve. Em **Implantar → Gerenciar implantações**, selecione a implantação em uso, clique no lápis e escolha **Nova versão → Implantar**. A atualização mantém o endereço e os dados existentes. O novo servidor possibilita exibir o nome do remetente e carregar a versão maior da foto ao tocar na miniatura. Com o servidor anterior, a imagem ampliada usa a miniatura.
+
+Para iniciar o álbum com fotos escolhidas pela família, adicione as imagens a uma pasta do repositório e, ao final do seu **config.js**, inclua, por exemplo, `window.FOTOS_DA_FAMILIA = ['fotos/familia.jpg'];`. Fotos adicionadas pelo repositório são gerenciadas pela família no GitHub.
+
+As ilustrações vieram de dois cartazes históricos. [Mickey e Minnie ao piano](https://commons.wikimedia.org/wiki/File:Mickey_and_Minnie_on_Piano,_Barn_Dance_poster.jpg) · [Mickey acenando](https://commons.wikimedia.org/wiki/File:Mickey_Mouse_Color_Stock_Poster_(Celebrity_Productions_era,_1928).jpg). Baloo 2 e Nunito acompanham o convite com suas licenças na pasta **estudio**.
+
+## 1. Conectar o Google em uma instalação nova
 
 1. Na conta que ficará com as fotos, crie uma planilha vazia no Google Sheets. Abra **Extensões → Apps Script**.
 2. Substitua o conteúdo do arquivo de código pelo texto completo de **google/Code.gs**, incluído neste pacote. Salve. Na lista de funções do editor, escolha **prepararConvite** e clique em **Executar**. Autorize o acesso. O script cria as abas **Presenças** e **Fotos**, além da pasta **Fotos — Luísa e Otávio** no Drive.
@@ -27,7 +43,7 @@ Copie os arquivos e pastas extraídos para essa pasta, com o **config.js** já p
 
 ```sh
 git status
-git add index.html style.css script.js config.js convite.jpg og.jpg arte google LEIA-ME.md
+git add index.html style.css script.js config.js convite.jpg og.jpg estudio google LEIA-ME.md
 git commit -m "Atualiza o convite, o mural de fotos e a lista de presença"
 git push origin main
 ```

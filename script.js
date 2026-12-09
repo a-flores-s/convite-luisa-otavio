@@ -16,27 +16,31 @@ const timer = setInterval(atualizarContagem, 1000);
 atualizarContagem();
 
 const dialog = el('lightbox');
-el('conviteImg').onclick = () => dialog.showModal();
+function openImage(src,alt) {
+  const img = dialog.querySelector('img'); img.src = src; img.alt = alt;
+  if (!dialog.open) dialog.showModal();
+}
+el('conviteImg').onclick = () => openImage('convite.jpg','Convite ilustrado de Luísa e Otávio');
 el('fechar').onclick = () => dialog.close();
 dialog.onclick = e => { if (e.target === dialog) dialog.close(); };
-
-const party = document.querySelector('.party');
-for (let i = 0; i < 20; i++) {
-  const icon = document.createElement('i');
-  if (i % 3 === 0) icon.append(document.createElement('b'));
-  icon.style.left = ((i * 37 + 2) % 100) + '%';
-  icon.style.top = ((i * 23 + 4) % 99) + '%';
-  icon.style.animationDelay = -i + 's';
-  party.append(icon);
-}
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 function shiftParty(e) {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  party.style.setProperty('--dx', (e.clientX / innerWidth - .5) * 24 + 'px');
-  party.style.setProperty('--dy', (e.clientY / innerHeight - .5) * 24 + 'px');
+  if (reduced.matches) return;
+  const stream = e.target.closest('section')?.querySelector('.stream');
+  if (!stream) return;
+  stream.style.setProperty('--dx', ((e.clientX/innerWidth-.5)*22)+'px');
+  stream.style.setProperty('--dy', ((e.clientY/innerHeight-.5)*16)+'px');
 }
-window.addEventListener('pointermove', shiftParty, {passive:true});
-window.addEventListener('pointerdown', shiftParty, {passive:true});
-
+window.addEventListener('pointermove',shiftParty,{passive:true});
+window.addEventListener('pointerdown',shiftParty,{passive:true});
+if ('IntersectionObserver' in window) {
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) if (entry.isIntersecting) {
+      entry.target.classList.add('entered'); observer.unobserve(entry.target);
+    }
+  },{threshold:.08});
+  document.querySelectorAll('.band .inner, .encore').forEach(node=>observer.observe(node));
+}
 async function request(data) {
   if (!window.CONVITE_API) throw new Error('O envio ainda não está disponível. Avise a família para ativar o convite.');
   const response = await fetch(window.CONVITE_API, {
@@ -115,30 +119,63 @@ function jpeg(image, side, quality) {
   return canvas.toDataURL('image/jpeg',quality).split(',')[1];
 }
 const keyPrefix = 'convite-luisa-otavio:foto:';
-let photoId, photoSecret;
-el('foto').onchange = () => { photoId = crypto.randomUUID(); photoSecret = crypto.randomUUID(); };
-el('fotoForm').onsubmit = async e => {
-  e.preventDefault();
-  const photo = el('foto').files[0];
-  const status = el('fotoStatus');
-  if (!photo || !['image/jpeg','image/png','image/webp'].includes(photo.type) || photo.size > 15*1024*1024) {
-    status.textContent = 'Escolha uma imagem JPEG, PNG ou WebP de até 15 MB.'; return;
+let queue = [];
+let sending = false;
+const sessionPhotos = new Map();
+function sessionSecret(id) {
+  try { return sessionStorage.getItem(keyPrefix + id) || sessionPhotos.get(id); }
+  catch { return sessionPhotos.get(id); }
+}
+function selectPhotos(files) {
+  if (sending) return;
+  queue = Array.from(files, file => {
+    const row = document.createElement('li');
+    row.textContent = file.name + ' · aguardando';
+    return {file,row,id:crypto.randomUUID(),secret:crypto.randomUUID(),done:false};
+  });
+  el('fila').replaceChildren(...queue.map(x => x.row));
+  if (queue.length) sendPhotos();
+}
+el('foto').onchange = () => selectPhotos(el('foto').files);
+const drop = el('drop');
+drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
+drop.ondragleave = () => drop.classList.remove('over');
+drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); selectPhotos(e.dataTransfer.files); };
+el('fotoForm').onsubmit = e => e.preventDefault();
+el('repetir').onclick = sendPhotos;
+async function sendPhotos() {
+  if (sending) return;
+  if (!queue.length) { el('fotoStatus').textContent = 'Escolha pelo menos uma foto.'; return; }
+  sending = true;
+  const formFoto = el('fotoForm');
+  el('repetir').hidden = true;
+  const controls = Array.from(formFoto.elements);
+  controls.forEach(c => c.disabled = true);
+  let failed = false;
+  for (const item of queue) {
+    if (item.done) continue;
+    const {file,id,secret,row} = item;
+    const url = URL.createObjectURL(file);
+    try {
+      if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 15*1024*1024) throw Error('Escolha JPEG, PNG ou WebP de até 15 MB.');
+      row.textContent = file.name + ' · preparando…';
+      const img = new Image(); img.src = url; await img.decode();
+      sessionPhotos.set(id,secret);
+      try { sessionStorage.setItem(keyPrefix + id,secret); } catch {}
+      row.textContent = file.name + ' · enviando…';
+      await request({acao:'foto',id,segredo:secret,autor:el('fotoNome').value.trim(),imagem:jpeg(img,1400,.78),miniatura:jpeg(img,220,.6)});
+      item.done = true;
+      row.textContent = file.name + ' · publicada ✓';
+    } catch (err) { failed = true; row.textContent = file.name + ' · ' + message(err); }
+    finally { URL.revokeObjectURL(url); }
   }
-  const button = e.target.querySelector('button');
-  button.disabled = el('foto').disabled = true;
-  status.textContent = 'Preparando e enviando a foto…';
-  const url = URL.createObjectURL(photo);
-  try {
-    const img = new Image(); img.src = url; await img.decode();
-    const code = photoId + '.' + photoSecret;
-    try { localStorage.setItem(keyPrefix + photoId, photoSecret); } catch {}
-    await request({acao:'foto', id:photoId, segredo:photoSecret, imagem:jpeg(img,1400,.78), miniatura:jpeg(img,220,.60)});
-    e.target.reset(); status.textContent = 'Foto publicada! Guarde o código abaixo para apagá-la em outro aparelho.';
-    el('recibo').hidden = false; el('codigoFoto').value = code;
-    await refreshGallery();
-  } catch (err) { status.textContent = message(err); }
-  finally { URL.revokeObjectURL(url); button.disabled = el('foto').disabled = false; }
-};
+  if (!failed) { queue = []; el('foto').value = ''; }
+  el('repetir').hidden = !failed;
+  el('fotoStatus').textContent = failed ? 'Confira a fila. Você pode tentar novamente as fotos pendentes.' : 'Envio concluído. Use o × no canto da sua foto para apagá-la nesta aba.';
+  controls.forEach(c => c.disabled = false);
+  sending = false;
+  await refreshGallery();
+}
 let cursor = 0;
 let galleryVersion = 0;
 function refreshGallery() {
@@ -153,10 +190,24 @@ async function loadGallery() {
     for (const photo of result.fotos) {
       const img = new Image(); img.alt = 'Lembrança compartilhada com a família'; img.loading = 'lazy';
       img.src = 'data:image/jpeg;base64,' + photo.miniatura;
-      const card = document.createElement('div'); card.append(img); el('mural').append(card);
-      let secret; try { secret = localStorage.getItem(keyPrefix + photo.id); } catch {}
+      const card = document.createElement('div');
+      const zoom = document.createElement('button'); zoom.type = 'button'; zoom.className = 'photo-thumb';
+      zoom.setAttribute('aria-label','Ampliar foto' + (photo.autor ? ' de ' + photo.autor : ''));
+      zoom.onclick = async () => {
+        openImage(img.src, img.alt);
+        if (!photo.ampliavel) return;
+        const preview = img.src;
+        try {
+          const full = await request({acao:'ampliar',id:photo.id});
+          if (dialog.open && dialog.querySelector('img').src === preview) dialog.querySelector('img').src = 'data:image/jpeg;base64,' + full.imagem;
+        } catch {}
+      };
+      zoom.append(img); card.append(zoom);
+      if (photo.autor) { const legend = document.createElement('p'); legend.textContent=photo.autor; card.append(legend); } el('mural').append(card);
+      const secret = sessionSecret(photo.id);
       if (secret) {
-        const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'plain'; btn.textContent = 'Apagar minha foto';
+        const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'apagar-foto'; btn.textContent = '×';
+        btn.setAttribute('aria-label','Apagar minha foto'); btn.title = 'Apagar minha foto';
         btn.onclick = () => removePhoto(photo.id,secret); card.append(btn);
       }
     }
@@ -173,24 +224,27 @@ async function loadGallery() {
 el('mais').onclick = loadGallery;
 loadGallery();
 
+// Fotos escolhidas pela família podem ser adicionadas em config.js.
+for (const src of window.FOTOS_DA_FAMILIA || []) {
+  const img = new Image();
+  img.alt = 'Foto da família de Luísa e Otávio';
+  const button = document.createElement('button');
+  button.type = 'button'; button.className = 'photo-thumb';
+  button.setAttribute('aria-label','Ampliar foto da família');
+  button.onclick = () => openImage(src,img.alt);
+  img.onload = () => { el('albumFamilia').hidden = false; };
+  img.onerror = () => button.remove();
+  button.append(img); el('albumFamilia').append(button);
+  img.src = src;
+}
+
 async function removePhoto(id, segredo) {
   if (!confirm('Apagar esta foto do mural e da pasta da festa?')) return;
   try {
     await request({acao:'apagar',id,segredo});
-    try { localStorage.removeItem(keyPrefix + id); } catch {}
-    if (el('codigoFoto').value.startsWith(id + '.')) el('recibo').hidden = true;
-    el('excluirForm').reset();
+    sessionPhotos.delete(id);
+    try { sessionStorage.removeItem(keyPrefix + id); } catch {}
     el('excluirStatus').textContent = 'Foto apagada.';
     await refreshGallery();
   } catch (err) { el('excluirStatus').textContent = message(err); }
 }
-el('excluirForm').onsubmit = e => {
-  e.preventDefault();
-  const parts = el('codigoExcluir').value.trim().split('.');
-  if (parts.length !== 2) { el('excluirStatus').textContent = 'Confira o código completo da foto.'; return; }
-  removePhoto(parts[0],parts[1]);
-};
-el('copiar').onclick = async () => {
-  try { await navigator.clipboard.writeText(el('codigoFoto').value); el('fotoStatus').textContent = 'Código copiado. Guarde-o em particular.'; }
-  catch { el('codigoFoto').select(); }
-};

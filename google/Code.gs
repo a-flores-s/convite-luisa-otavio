@@ -8,7 +8,7 @@ function prepararConvite() {
     props.setProperty('PASTA', DriveApp.createFolder('Fotos — Luísa e Otávio').getId());
   }
   criarAba(planilha, 'Presenças', ['Envio', 'Recebido em', 'Resposta', 'Responsável pela resposta', 'Participante', 'Categoria']);
-  criarAba(planilha, 'Fotos', ['Envio', 'Recebida em', 'Arquivo no Drive', 'Estado', 'Miniatura', 'Verificador', 'ID no Drive']);
+  criarAba(planilha, 'Fotos', ['Envio', 'Recebida em', 'Arquivo no Drive', 'Estado', 'Miniatura', 'Verificador', 'ID no Drive','Enviada por']);
 }
 
 function criarAba(planilha, nome, cabecalho) {
@@ -29,6 +29,14 @@ function doPost(e) {
     const ss = SpreadsheetApp.openById(props.getProperty('PLANILHA'));
     if (data.acao === 'mural') {
       result = mural(ss.getSheetByName('Fotos'), data.cursor);
+    } else if (data.acao === 'ampliar') {
+      if (typeof data.id !== 'string' || !/^[a-f0-9-]{36}$/i.test(data.id)) throw Error('foto');
+      const fotos = ss.getSheetByName('Fotos');
+      const alvo = recebido(fotos,data.id);
+      if (!alvo) throw Error('foto');
+      const linha = fotos.getRange(alvo.getRow(),4,1,4).getValues()[0];
+      if (linha[0] !== 'Publicada') throw Error('foto');
+      result = {imagem:Utilities.base64Encode(DriveApp.getFileById(linha[3]).getBlob().getBytes())};
     } else {
       if (!/^[a-f0-9-]{36}$/i.test(data.id) || !['presenca','foto','apagar','familia'].includes(data.acao)) throw Error('envio');
       const lock = LockService.getScriptLock();
@@ -98,7 +106,9 @@ function salvarFoto(aba, data, pastaId) {
   const nome = data.id + '.jpg';
   const anterior = pasta.getFilesByName(nome);
   const foto = anterior.hasNext() ? anterior.next() : pasta.createFile(Utilities.newBlob(Utilities.base64Decode(data.imagem),'image/jpeg',nome));
-  aba.appendRow([data.id,new Date(),foto.getUrl(),'Publicada',data.miniatura,hash,foto.getId()]);
+  const autor = typeof data.autor === 'string' ? data.autor.trim().slice(0,80) : '';
+  if (!aba.getRange(1,8).getValue()) aba.getRange(1,8).setValue('Enviada por');
+  aba.appendRow([data.id,new Date(),foto.getUrl(),'Publicada',data.miniatura,hash,foto.getId(),autor ? nomeSeguro(autor) : '']);
 }
 
 function mural(aba, cursor) {
@@ -110,8 +120,8 @@ function mural(aba, cursor) {
   let linha = fim;
   while (linha >= 2 && fotos.length < 10) {
     if (estados[linha-2][0] === 'Publicada') {
-      const valores = aba.getRange(linha,1,1,5).getValues()[0];
-      if (valores[3] === 'Publicada') fotos.push({id:valores[0],miniatura:valores[4]});
+      const valores = aba.getRange(linha,1,1,8).getValues()[0];
+      if (valores[3] === 'Publicada') fotos.push({id:valores[0],miniatura:valores[4], autor:valores[7] || '', ampliavel:true});
     }
     linha--;
   }
