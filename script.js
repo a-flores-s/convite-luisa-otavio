@@ -114,9 +114,18 @@ function jpeg(image, side, quality) {
   canvas.width = Math.max(1,Math.round(image.naturalWidth*scale));
   canvas.height = Math.max(1,Math.round(image.naturalHeight*scale));
   const ctx = canvas.getContext('2d');
+  ctx.imageSmoothingQuality = 'high';
   ctx.fillStyle = '#fff'; ctx.fillRect(0,0,canvas.width,canvas.height);
   ctx.drawImage(image,0,0,canvas.width,canvas.height);
   return canvas.toDataURL('image/jpeg',quality).split(',')[1];
+}
+// A coluna de miniaturas do Apps Script aceita até 49.000 caracteres.
+function thumbnail(image) {
+  for (let side = 640; side >= 100; side = Math.floor(side * .8)) {
+    const data = jpeg(image,side,.85);
+    if (data.length <= 49000) return data;
+  }
+  return jpeg(image,80,.8);
 }
 const keyPrefix = 'convite-luisa-otavio:foto:';
 let queue = [];
@@ -163,7 +172,7 @@ async function sendPhotos() {
       sessionPhotos.set(id,secret);
       try { sessionStorage.setItem(keyPrefix + id,secret); } catch {}
       row.textContent = file.name + ' · enviando…';
-      await request({acao:'foto',id,segredo:secret,autor:el('fotoNome').value.trim(),imagem:jpeg(img,1400,.78),miniatura:jpeg(img,220,.6)});
+      await request({acao:'foto',id,segredo:secret,autor:el('fotoNome').value.trim(),imagem:jpeg(img,1400,.78),miniatura:thumbnail(img)});
       item.done = true;
       row.textContent = file.name + ' · publicada ✓';
     } catch (err) { failed = true; row.textContent = file.name + ' · ' + message(err); }
@@ -176,9 +185,31 @@ async function sendPhotos() {
   sending = false;
   await refreshGallery();
 }
+// Antecipe a versão maior só para miniaturas visíveis que perdem definição.
+const upgrades = new WeakMap();
+const waiting = new Set();
+let activeUpgrades = 0;
+function runUpgrades() {
+  while (activeUpgrades < 2 && waiting.size) {
+    const img = waiting.values().next().value;
+    waiting.delete(img);
+    if (!img.isConnected) continue;
+    activeUpgrades++;
+    upgrades.get(img)().catch(() => {}).finally(() => { activeUpgrades--; runUpgrades(); });
+  }
+}
+const visibility = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
+  for (const {target,isIntersecting} of entries) {
+    if (!isIntersecting) { waiting.delete(target); continue; }
+    const needed = Math.ceil(target.clientWidth * (window.devicePixelRatio || 1));
+    if (Math.min(target.naturalWidth,target.naturalHeight) < needed) waiting.add(target);
+  }
+  runUpgrades();
+}, {rootMargin:'100px'}) : null;
 let cursor = 0;
 let galleryVersion = 0;
 function refreshGallery() {
+  visibility?.disconnect(); waiting.clear();
   galleryVersion++; cursor = 0; el('mural').replaceChildren(); return loadGallery();
 }
 async function loadGallery() {
@@ -193,14 +224,30 @@ async function loadGallery() {
       const card = document.createElement('div');
       const zoom = document.createElement('button'); zoom.type = 'button'; zoom.className = 'photo-thumb';
       zoom.setAttribute('aria-label','Ampliar foto' + (photo.autor ? ' de ' + photo.autor : ''));
+      let fullImage;
+      function loadFullImage() {
+        if (!fullImage) {
+          fullImage = request({acao:'ampliar',id:photo.id}).then(full => {
+            img.src = 'data:image/jpeg;base64,' + full.imagem;
+            visibility?.unobserve(img);
+            return img.src;
+          }).catch(err => { fullImage = null; throw err; });
+        }
+        return fullImage;
+      }
+      if (photo.ampliavel && visibility) {
+        upgrades.set(img,loadFullImage);
+        img.addEventListener('load',() => visibility.observe(img),{once:true});
+      }
       zoom.onclick = async () => {
-        openImage(img.src, img.alt);
+        openImage(img.src,img.alt);
         if (!photo.ampliavel) return;
+        const dialogImage = dialog.querySelector('img');
         const preview = img.src;
         try {
-          const full = await request({acao:'ampliar',id:photo.id});
-          if (dialog.open && dialog.querySelector('img').src === preview) dialog.querySelector('img').src = 'data:image/jpeg;base64,' + full.imagem;
-        } catch {}
+          const src = await loadFullImage();
+          if (dialog.open && dialogImage.src === preview) dialogImage.src = src;
+        } catch {} // A miniatura continua disponível se a conexão falhar.
       };
       zoom.append(img); card.append(zoom);
       if (photo.autor) { const legend = document.createElement('p'); legend.textContent=photo.autor; card.append(legend); } el('mural').append(card);
